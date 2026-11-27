@@ -80,7 +80,10 @@
           Categories
         </button>
         <button class="admin-nav-btn" data-section="section-ai">
-          External AI & API Settings
+          AI & Voice Settings
+        </button>
+        <button class="admin-nav-btn" data-section="section-analytics">
+          Analytics
         </button>
       </nav>
 
@@ -218,10 +221,10 @@
         </div>
       </section>
 
-      <!-- ─── Section: External AI & API Settings ─── -->
+      <!-- ─── Section: AI & Voice Settings ─── -->
       <section class="admin-section" id="section-ai">
         <div class="section-header">
-          <h2>External AI API & Model Configuration</h2>
+          <h2>AI, API & Voice Settings</h2>
         </div>
         <div style="max-width:680px;">
           <form id="admin-ai-form">
@@ -263,7 +266,12 @@
 
             <div class="form-group">
               <label for="admin-ai-model">Model Name</label>
-              <input type="text" id="admin-ai-model" placeholder="e.g. gemini-1.5-flash">
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="admin-ai-model" placeholder="e.g. gemini-1.5-flash">
+                <select id="admin-ai-model-presets" style="max-width:160px;">
+                  <option value="">Presets</option>
+                </select>
+              </div>
             </div>
 
             <div class="form-group" id="admin-custom-url-group" style="display:none;">
@@ -272,11 +280,381 @@
             </div>
 
             <div style="display:flex; gap:12px; margin-top:20px;">
-              <button type="submit" class="btn-primary">Save AI Settings</button>
               <button type="button" class="btn-secondary" id="admin-test-ai-btn">Test Connection</button>
             </div>
             <div id="admin-test-result" style="margin-top:12px; font-size:12px; padding:8px 12px; border-radius:6px; display:none;"></div>
+
+            <!-- ── Voice & Text-to-Speech Settings Section ── -->
+            <div style="margin-top:24px; padding-top:20px; border-top:1px solid var(--border-subtle);">
+              <h3 style="font-size:15px; font-weight:600; color:var(--text-primary); margin-bottom:14px;">Voice & Text-to-Speech (TTS)</h3>
+
+              <div class="form-group" style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-surface-2); padding:16px; border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+                <div>
+                  <strong style="color:var(--text-primary);">Auto-Speak Responses</strong>
+                  <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Automatically read AskOli's answers aloud when received</p>
+                </div>
+                <label style="cursor:pointer;">
+                  <input type="checkbox" id="admin-voice-autoread" style="transform:scale(1.3); cursor:pointer;">
+                </label>
+              </div>
+
+              <div class="form-group">
+                <label for="admin-voice-select">Speech Voice</label>
+                <select id="admin-voice-select">
+                  <option value="">Loading system voices...</option>
+                </select>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:14px;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <label for="admin-voice-rate" style="margin-bottom:0; font-size:12px;">Speech Speed</label>
+                    <span id="admin-voice-rate-val" style="font-size:11px; color:var(--accent-cyan); font-weight:600;">1.0x</span>
+                  </div>
+                  <input type="range" id="admin-voice-rate" min="0.6" max="1.6" step="0.1" value="1.0" style="width:100%; accent-color:var(--accent-cyan); cursor:pointer;">
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <label for="admin-voice-pitch" style="margin-bottom:0; font-size:12px;">Voice Pitch</label>
+                    <span id="admin-voice-pitch-val" style="font-size:11px; color:var(--accent-purple); font-weight:600;">Normal</span>
+                  </div>
+                  <input type="range" id="admin-voice-pitch" min="0.6" max="1.4" step="0.1" value="1.0" style="width:100%; accent-color:var(--accent-purple); cursor:pointer;">
+                </div>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px;">
+                <button type="submit" class="btn-primary">Save All Settings</button>
+                <button type="button" class="btn-secondary" id="admin-test-voice-btn">🔊 Preview Selected Voice</button>
+              </div>
+            </div>
           </form>
+        </div>
+      </section>
+
+      <!-- ─── Section: Analytics Dashboard ─── -->
+      <section class="admin-section" id="section-analytics">
+        <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2>System Analytics Dashboard</h2>
+            <p id="analytics-date-label" style="font-size:12px; color:var(--text-muted); margin-top:4px;">Loading range...</p>
+          </div>
+          <div class="analytics-controls">
+            <div class="analytics-range-group">
+              <button type="button" class="analytics-range-btn" data-range="today">Today</button>
+              <button type="button" class="analytics-range-btn active" data-range="7d">Last 7 Days</button>
+              <button type="button" class="analytics-range-btn" data-range="30d">Last 30 Days</button>
+              <button type="button" class="analytics-range-btn" data-range="this_month">This Month</button>
+              <button type="button" class="analytics-range-btn" data-range="prev_month">Previous Month</button>
+              <button type="button" class="analytics-range-btn" data-range="custom">Custom</button>
+            </div>
+            <button type="button" class="btn-secondary" id="analytics-refresh-btn" style="padding:6px 12px; font-size:12px;">Refresh</button>
+          </div>
+        </div>
+
+        <div id="analytics-custom-range" class="analytics-custom-range" style="display:none;">
+          <input type="date" id="analytics-start-date">
+          <span style="color:var(--text-muted); font-size:12px;">to</span>
+          <input type="date" id="analytics-end-date">
+          <button type="button" class="btn-primary" id="analytics-apply-custom" style="padding:6px 14px; font-size:12px;">Apply</button>
+        </div>
+
+        <div id="analytics-loading" class="analytics-loading" style="display:none;">
+          <span>Loading analytics data...</span>
+        </div>
+        <div id="analytics-error" class="analytics-error" style="display:none;"></div>
+
+        <!-- 1. Analytics Overview KPI Cards -->
+        <div class="analytics-section-title">1. Analytics Overview</div>
+        <div class="stats-grid analytics-kpi-grid">
+          <div class="stat-card">
+            <div class="stat-label">Unique Visitors (Sessions)</div>
+            <div class="stat-value" id="kpi-visitors">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Conversations</div>
+            <div class="stat-value" id="kpi-conversations">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Inquiries</div>
+            <div class="stat-value" id="kpi-inquiries">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">AI Responses</div>
+            <div class="stat-value" id="kpi-responses">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Unanswered Inquiries</div>
+            <div class="stat-value" id="kpi-unanswered" style="color:var(--status-error);">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Average Response Time</div>
+            <div class="stat-value" id="kpi-avg-time">0ms</div>
+          </div>
+        </div>
+
+        <!-- 2. Visitor and Usage Analytics -->
+        <div class="analytics-section-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span>2. Visitor &amp; Usage Analytics</span>
+          <span class="analytics-pill">Avg Inquiries / Conversation: <strong id="kpi-avg-inq-conv">0</strong></span>
+        </div>
+        <div class="analytics-charts-grid">
+          <div class="chart-card">
+            <h3>Visitor Activity Trend</h3>
+            <p class="chart-subtitle">Unique anonymous sessions per day</p>
+            <div id="chart-visitors" class="chart-box"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Conversation Activity</h3>
+            <p class="chart-subtitle">Conversations created per day</p>
+            <div id="chart-conversations" class="chart-box"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Inquiry Activity</h3>
+            <p class="chart-subtitle">User inquiries submitted per day</p>
+            <div id="chart-inquiries" class="chart-box"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Peak Usage Hours (Asia/Manila)</h3>
+            <p class="chart-subtitle">Inquiries by hour of day (12 AM – 11 PM)</p>
+            <div id="chart-peak-hours" class="chart-box"></div>
+          </div>
+        </div>
+
+        <!-- 3. Inquiry Analytics -->
+        <div class="analytics-section-title">3. Inquiry Analytics</div>
+        <div class="analytics-charts-grid">
+          <div class="chart-card">
+            <h3>Inquiry Categories</h3>
+            <p class="chart-subtitle">Distribution by category (count &amp; percentage)</p>
+            <div id="chart-topics" class="chart-box"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Inquiry Category Trends</h3>
+            <p class="chart-subtitle">Top categories over time</p>
+            <div id="chart-category-trends" class="chart-box"></div>
+          </div>
+        </div>
+
+        <div class="analytics-tables-grid">
+          <div class="analytics-table-card">
+            <h3>Frequently Asked Topics (Ranked)</h3>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Topic</th>
+                    <th>Category</th>
+                    <th>Inquiries</th>
+                    <th>Share</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-faq-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. AI Performance Analytics -->
+        <div class="analytics-section-title">4. AI Performance Analytics</div>
+        <div class="stats-grid analytics-kpi-grid" style="margin-bottom: var(--space-md);">
+          <div class="stat-card">
+            <div class="stat-label">Answer Rate</div>
+            <div class="stat-value" id="kpi-answer-rate" style="color:var(--status-online);">0%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Unanswered Rate</div>
+            <div class="stat-value" id="kpi-unanswered-rate" style="color:var(--status-error);">0%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Knowledge Retrieval Rate</div>
+            <div class="stat-value" id="kpi-kb-rate">0%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Source Reference Rate</div>
+            <div class="stat-value" id="kpi-source-rate">0%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Failed AI Responses</div>
+            <div class="stat-value" id="kpi-failed-ai" style="color:var(--status-error);">0</div>
+          </div>
+        </div>
+
+        <div class="analytics-charts-grid">
+          <div class="chart-card">
+            <h3>Response Time Trend</h3>
+            <p class="chart-subtitle">Average response latency (ms) per day</p>
+            <div id="chart-resp-time" class="chart-box"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Unanswered Questions Trend</h3>
+            <p class="chart-subtitle">Unanswered inquiries per day</p>
+            <div id="chart-unanswered" class="chart-box"></div>
+          </div>
+        </div>
+
+        <div class="analytics-tables-grid">
+          <div class="analytics-table-card">
+            <h3>Failed AI Responses</h3>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Failure Date</th>
+                    <th>Error Category</th>
+                    <th>Topic Category</th>
+                    <th>Conversation Ref</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-failed-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Knowledge Base Insights -->
+        <div class="analytics-section-title">5. Knowledge Base Insights</div>
+        <div class="analytics-charts-grid">
+          <div class="chart-card" style="grid-column: 1 / -1;">
+            <h3>Knowledge Base Category Usage</h3>
+            <p class="chart-subtitle">RAG retrieval activity per institutional category</p>
+            <div id="chart-kb-cats" class="chart-box"></div>
+          </div>
+        </div>
+
+        <div class="analytics-tables-grid">
+          <div class="analytics-table-card">
+            <h3>Most Frequently Retrieved Knowledge Base Entries</h3>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Knowledge Entry Title</th>
+                    <th>Category</th>
+                    <th>Retrieval Count</th>
+                    <th>% of Retrievals</th>
+                    <th>Last Retrieved</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-kb-most-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="analytics-table-card">
+            <h3>Least Used Knowledge Base Entries (Review Relevance)</h3>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Knowledge Entry Title</th>
+                    <th>Category</th>
+                    <th>Retrieval Count</th>
+                    <th>Last Retrieved</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-kb-least-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="analytics-table-card">
+            <h3>Knowledge Gap Analysis</h3>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Inquiry / Topic</th>
+                    <th>Category</th>
+                    <th>Occurrences</th>
+                    <th>Last Occurrence</th>
+                    <th>Suggested Administrative Action</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-gaps-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. Unanswered Inquiries Report -->
+        <div class="analytics-section-title">6. Unanswered Inquiries Report</div>
+        <div class="analytics-tables-grid">
+          <div class="analytics-table-card">
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Inquiry</th>
+                    <th>Category</th>
+                    <th>Reason / Status</th>
+                    <th>Suggested KB Improvement</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-unanswered-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. Visitor Feedback Analytics & Recent Activity -->
+        <div class="analytics-section-title">7. Visitor Feedback Analytics</div>
+        <div class="stats-grid analytics-kpi-grid" style="margin-bottom: var(--space-md);">
+          <div class="stat-card">
+            <div class="stat-label">Total Feedback Submitted</div>
+            <div class="stat-value" id="kpi-fb-total">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Helpful Responses</div>
+            <div class="stat-value" id="kpi-fb-helpful" style="color:var(--status-online);">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Not Helpful Responses</div>
+            <div class="stat-value" id="kpi-fb-not-helpful" style="color:var(--status-error);">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Helpfulness Rate</div>
+            <div class="stat-value" id="kpi-fb-rate">0%</div>
+          </div>
+        </div>
+
+        <div class="analytics-tables-grid">
+          <div class="analytics-table-card">
+            <h3>Topics with Negative Feedback</h3>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Topic</th>
+                    <th>Category</th>
+                    <th>Not Helpful Count</th>
+                    <th>Total Ratings</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-neg-fb-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="analytics-table-card">
+            <h3>Recent System Activity</h3>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Event Type</th>
+                    <th>Session</th>
+                    <th>Conversation</th>
+                    <th>Category</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-recent-body"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -356,175 +734,9 @@
   <div class="toast" id="admin-toast"></div>
 
   <!-- ═══ Scripts ═══ -->
-  <script src="js/knowledgeBase.js"></script>
-  <script src="js/chatHistory.js"></script>
-  <script src="js/aiApi.js"></script>
+  <script src="js/voice.js"></script>
   <script src="js/particles.js"></script>
+  <script src="js/adminAnalytics.js"></script>
   <script src="js/admin.js"></script>
-
-  <!-- ═══ Quick Add Form, Categories & Admin AI Tab logic ═══ -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const toast = document.getElementById('admin-toast');
-
-      function showToast(msg, isErr = false) {
-        toast.textContent = msg;
-        toast.className = 'toast visible' + (isErr ? ' error' : '');
-        setTimeout(() => toast.classList.remove('visible'), 3000);
-      }
-
-      // Quick Add form
-      const qaForm = document.getElementById('quick-add-form');
-      const qaCat = document.getElementById('qa-category');
-
-      function populateQuickCats() {
-        const cats = KnowledgeBase.getCategories();
-        qaCat.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
-      }
-      populateQuickCats();
-
-      qaForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const title = document.getElementById('qa-title').value.trim();
-        const content = document.getElementById('qa-content').value.trim();
-        const source = document.getElementById('qa-source').value.trim();
-        const category = qaCat.value;
-        const status = document.getElementById('qa-status').value;
-
-        if (!title || !content) return;
-
-        KnowledgeBase.addEntry({ title, category, content, source, status });
-        qaForm.reset();
-        populateQuickCats();
-        showToast('Entry added successfully!');
-
-        const statTotal = document.getElementById('stat-total');
-        if (statTotal) {
-          const stats = KnowledgeBase.getStats();
-          statTotal.textContent = stats.total;
-          document.getElementById('stat-active').textContent = stats.active;
-          document.getElementById('stat-draft').textContent = stats.draft;
-        }
-      });
-
-      // Category management
-      const catBody = document.getElementById('categories-table-body');
-      const newCatInput = document.getElementById('new-category');
-      const addCatBtn = document.getElementById('add-category-btn');
-
-      function renderCategories() {
-        const cats = KnowledgeBase.getCategories();
-        const stats = KnowledgeBase.getStats();
-
-        catBody.innerHTML = cats.map(cat => `
-          <tr>
-            <td class="table-title">${cat}</td>
-            <td>${stats.catCounts[cat] || 0}</td>
-            <td>
-              <button class="table-action-btn delete" data-cat="${cat}" title="Delete category">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="3 6 5 6 21 6"/>
-                  <path d="M19 6l-2 14H7L5 6"/>
-                  <path d="M10 11v6"/><path d="M14 11v6"/>
-                  <path d="M9 6V4h6v2"/>
-                </svg>
-              </button>
-            </td>
-          </tr>
-        `).join('');
-
-        catBody.querySelectorAll('.table-action-btn.delete').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const cat = btn.dataset.cat;
-            if (confirm(`Delete category "${cat}"? Entries with this category will not be deleted.`)) {
-              KnowledgeBase.deleteCategory(cat);
-              renderCategories();
-              populateQuickCats();
-              showToast(`Category "${cat}" deleted.`);
-            }
-          });
-        });
-      }
-
-      renderCategories();
-
-      addCatBtn.addEventListener('click', () => {
-        const name = newCatInput.value.trim();
-        if (!name) return;
-        KnowledgeBase.addCategory(name);
-        newCatInput.value = '';
-        renderCategories();
-        populateQuickCats();
-        showToast(`Category "${name}" added!`);
-      });
-
-      // Admin AI Tab Wiring
-      const adminAiEnabled = document.getElementById('admin-ai-enabled');
-      const adminAiProvider = document.getElementById('admin-ai-provider');
-      const adminAiMode = document.getElementById('admin-ai-mode');
-      const adminAiKey = document.getElementById('admin-ai-key');
-      const adminAiModel = document.getElementById('admin-ai-model');
-      const adminAiUrl = document.getElementById('admin-ai-url');
-      const adminCustomUrlGroup = document.getElementById('admin-custom-url-group');
-      const adminAiForm = document.getElementById('admin-ai-form');
-      const adminTestAiBtn = document.getElementById('admin-test-ai-btn');
-      const adminTestResult = document.getElementById('admin-test-result');
-
-      function loadAdminAiSettings() {
-        const s = AiApi.getSettings();
-        adminAiEnabled.checked = Boolean(s.enabled);
-        adminAiProvider.value = s.provider || 'gemini';
-        adminAiMode.value = s.mode || 'hybrid_rag';
-        adminAiKey.value = s.apiKey || '';
-        adminAiModel.value = s.model || 'gemini-1.5-flash';
-        adminAiUrl.value = s.customBaseUrl || 'http://localhost:11434/v1';
-        adminCustomUrlGroup.style.display = s.provider === 'custom' ? 'block' : 'none';
-      }
-
-      loadAdminAiSettings();
-
-      adminAiProvider.addEventListener('change', () => {
-        const prov = adminAiProvider.value;
-        adminCustomUrlGroup.style.display = prov === 'custom' ? 'block' : 'none';
-        const preset = AiApi.PROVIDER_PRESETS[prov];
-        if (preset) {
-          adminAiModel.value = preset.defaultModel;
-        }
-      });
-
-      adminAiForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        AiApi.saveSettings({
-          enabled: adminAiEnabled.checked,
-          provider: adminAiProvider.value,
-          mode: adminAiMode.value,
-          apiKey: adminAiKey.value.trim(),
-          model: adminAiModel.value.trim(),
-          customBaseUrl: adminAiUrl.value.trim()
-        });
-        showToast('AI Settings saved successfully!');
-      });
-
-      adminTestAiBtn.addEventListener('click', async () => {
-        adminTestResult.style.display = 'block';
-        adminTestResult.style.background = 'rgba(255,255,255,0.05)';
-        adminTestResult.style.color = 'var(--text-secondary)';
-        adminTestResult.textContent = 'Testing connection...';
-
-        const res = await AiApi.testConnection({
-          enabled: adminAiEnabled.checked,
-          provider: adminAiProvider.value,
-          mode: adminAiMode.value,
-          apiKey: adminAiKey.value.trim(),
-          model: adminAiModel.value.trim(),
-          customBaseUrl: adminAiUrl.value.trim()
-        });
-
-        adminTestResult.textContent = res.message;
-        adminTestResult.style.background = res.success ? 'rgba(52,211,153,0.1)' : 'rgba(248,113,113,0.1)';
-        adminTestResult.style.color = res.success ? 'var(--status-online)' : 'var(--status-error)';
-      });
-    });
-  </script>
 </body>
 </html>

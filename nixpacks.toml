@@ -1,0 +1,5 @@
+[phases.build]
+cmds = ["mkdir -p data"]
+
+[start]
+cmd = "node server.js"

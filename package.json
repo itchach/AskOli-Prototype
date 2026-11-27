@@ -1,0 +1,13 @@
+{
+  "name": "askoli",
+  "version": "1.0.0",
+  "description": "AskOli — AI-Based Information Assistant for Olivarez College with Anonymous Session Management, Chat Isolation, and Analytics Dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/test_isolation_analytics.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
